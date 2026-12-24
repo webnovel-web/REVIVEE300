@@ -27,6 +27,7 @@ Modular custom firmware extension for the **Olympus E-300 (v1.5)** that brings *
 - **한국어**: [docs/MANUAL_KO.md](docs/MANUAL_KO.md)
 - **日本語**: [docs/MANUAL_JA.md](docs/MANUAL_JA.md)
 - **Offline Interactive HTML Manual** (included in release ZIP): `MANUAL.html`
+- **Preset Guides (57 Recipes)**: [EN](docs/PRESETS_EN.md) · [한국어](docs/PRESETS_KO.md) · [日本語](docs/PRESETS_JA.md)
 
 ---
 
