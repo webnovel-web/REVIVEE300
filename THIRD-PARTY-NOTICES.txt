@@ -1,0 +1,15 @@
+Third-Party Open-Source Font Notices (DV2D73-A)
+===============================================
+
+All bitmap font assets included in DV2D73-A were rasterized from open-source fonts:
+
+1. Noto Sans KR & Noto Sans Mono (Regular / Bold)
+   - Used for: Korean UI captions and ASCII glyphs in DEVELOP/DVFONT.DAT,
+               and DRIVE preset label glyphs in drive_font.h.
+   - License: SIL Open Font License 1.1 (OFL-1.1)
+   - Copyright: The Noto Project Authors (https://fonts.google.com/noto)
+
+2. Droid Sans Fallback
+   - Used for: Japanese UI captions in jp_captions.h (compiled into DEVELOP/DVTRACE.MOD).
+   - License: Apache License, Version 2.0
+   - Copyright: Ascender Corporation / Android Open Source Project

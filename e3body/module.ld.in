@@ -1,0 +1,42 @@
+stock_directory = 0x400f0198;
+stock_fs = 0x400c256f;
+stock_exact = 0x400beeb3;
+stock_menu_event = 0x4005258d;
+stock_volume = 0x400c0226;
+stock_io_read = 0x400c0188;
+stock_header_init = 0x4010d831;
+stock_header = 0x4010d852;
+stock_raw = 0x4010a1f5;
+stock_send = 0x401394b1;
+stock_find = 0x40055dbf;
+stock_option = 0x4005bc77;
+stock_surface = 0x40090ffd;
+stock_resolve = 0x4004bcbe;
+stock_post = 0x400527c7;
+stock_signal = 0x40052ac5;
+stock_layout = 0x40059942;
+stock_present = 0x4007860e;
+stock_heap_alloc = 0x4013966e;
+stock_free = 0x4013967d;
+kernel_take = 0x4013953d;
+kernel_give = 0x4013954b;
+stock_take = 0x4003daaf;
+stock_give = 0x4003dac2;
+stock_reserve = 0x4004b262;
+stock_release = 0x4004b845;
+stock_device = 0x4003dfa7;
+stock_retry = 0x4003db19;
+SECTIONS { . = ORIGIN_ADDRESS; .text : { *(.entry) *(.text*) *(.rodata*) . = ALIGN(4); } .data : { *(.data*) *(.bss*) *(COMMON) } }
+ASSERT(SIZEOF(.data)==0,"unexpected static data")
+
+property_service = 0x40051a3b;
+
+stock_edit_pair = 0x4008c40f;
+stock_edit_read = 0x4005401c;
+stock_edit_mode = 0x4008c28a;
+stock_clock = 0x4003c353;
+stock_page = 0x400ab0cc;
+
+
+stock_return_node = 0x400bb8f2;
+stock_release_file = 0x400bd856;

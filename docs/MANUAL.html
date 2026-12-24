@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olympus E-300 Custom Firmware (DV2D73-A) — Manual</title>
+<style>
+  :root {
+    --bg: #0f131a; --card: #171d27; --border: #283244;
+    --text: #e6ecf5; --muted: #9aa7bc; --accent: #4c8dff; --code: #1f2735;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10; background: rgba(15,19,26,0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.02em; }
+  .tabs { display: flex; gap: 8px; }
+  .tabs button {
+    background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 14px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { max-width: 980px; margin: 24px auto 64px; padding: 0 20px; }
+  article { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px 32px; }
+  article.active { display: block; }
+  h1 { margin-top: 0; font-size: 1.75rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h2 { margin-top: 2rem; font-size: 1.3rem; color: #9ec1ff; }
+  h3 { margin-top: 1.4rem; font-size: 1.08rem; }
+  h4 { margin-top: 1.2rem; font-size: 1rem; color: var(--muted); }
+  code { background: var(--code); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.88em; }
+  pre { background: #0c1016; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  blockquote { margin: 14px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: rgba(76,141,255,0.08); border-radius: 0 8px 8px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 680px; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: center; vertical-align: top; font-size: 0.9rem; }
+  th { background: #1e2634; }
+  img.lcd {
+    width: 100%; max-width: 290px; height: auto; border-radius: 6px; border: 2px solid #35435b;
+    image-rendering: pixelated; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+  @media (max-width: 640px) { article { padding: 18px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Olympus E-300 Custom Firmware — DV2D73-A</div>
+  <div class="tabs">
+    <button id="btn-ko" onclick="setLang('ko')">한국어</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+    <button id="btn-ja" onclick="setLang('ja')">日本語</button>
+  </div>
+</header>
+<main>
+  <article id="doc-ko"><h1>Olympus E-300 커스텀 펌웨어 (DV2D73-A) — 사용자 설명서</h1>
+<h2>1. 개요</h2>
+<p><strong>DV2D73-A</strong>는 <strong>Olympus E-300 (펌웨어 v1.5)</strong>용 모듈형 커스텀 펌웨어 확장입니다.</p>
+<p>원본 <code>.ORF</code> RAW 파일은 순정 그대로 안전하게 보존하면서, 카메라 바디 내부에서 직접 필름/룩 프리셋으로 대기열 현상(JPEG 생성)을 수행합니다.</p>
+<h3>주요 기능</h3>
+<ul>
+<li><strong>바디 내 필름/룩 대기열 현상</strong>: RAW(또는 RAW+JPEG)로 촬영한 <code>.ORF</code> 사진을 57종의 <code>.DVP</code> 레시피(컬러·흑백·필름 그레인 선택)로 카메라 내부에서 바로 현상합니다.</li>
+<li><strong>비파괴 워크플로우</strong>: 원본 <code>.ORF</code> 파일은 항상 순정 그대로 저장되며 절대 변형되지 않습니다.</li>
+<li><strong>연사 대기열 지원</strong>: 연속촬영(연사)으로 여러 장을 동시에 저장할 때도 누락 없이 모두 대기열에 적재됩니다.</li>
+<li><strong>모듈형 CF 런타임 구조</strong>: 최초 1회 호스트 펌웨어 패치 후에는 모든 실행 모듈(<code>E3MAIN.MOD</code>, <code>E3BODY.MOD</code>, <code>E3DV2.MOD</code>, <code>DEVELOP/DVTRACE.MOD</code>)이 CF 카드에서 로드됩니다. 이후 모듈 업데이트 시 <strong>재플래싱이 필요 없습니다</strong>.</li>
+<li><strong>9개 언어 해금 (기본 활성화, 선택 가능)</strong>: E-300 v1.5 ROM 내부에 이미 탑재된 9개 언어(일본어·영어·독일어·프랑스어·스페인어·중국어 간체/번체·<strong>한국어</strong>·포르투갈어)를 바디 지역 제한 없이 모두 선택할 수 있습니다.</li>
+<li><strong>다국어 현상 메뉴 UI</strong>: 카메라 언어 설정에 따라 <strong>한국어 / 일본어 / 영어</strong>로 현상 메뉴가 표시됩니다(그 외 언어는 영어 표시).</li>
+<li><strong>잠금 모드(<code>LOCK</code>) 및 현상 완료 후 자동 종료(<code>LOCK&gt;OFF</code>)</strong>: 현상 중 실수로 버튼을 눌러 작업이 취소되는 것을 방지하며, 잠금 상태에서 전원을 끄면 남은 대기열을 모두 현상한 뒤 자동으로 전원이 꺼집니다.</li>
+<li><strong>현상 중 자동 절전 보호</strong>: 현상 대기열 작업 중에는 자동 절전(Auto-Sleep)을 일시 무효화하여 작업이 중간에 끊기지 않도록 보호합니다(배터리 부족 안전 종료는 정상 동작).</li>
+<li><strong>내장 시계 리셋 시 날짜/시간 설정 자동 표시</strong>: 배터리 탈거·방전 등으로 카메라 내장 시계(RTC)가 초기화된 경우, 전원을 켜면 1회 자동으로 순정 날짜/시간 설정 화면을 띄워줍니다.</li>
+</ul>
+<hr>
+<h2>2. 시작 전 주의사항</h2>
+<ul>
+<li><strong>지원 기종</strong>: Olympus E-300 (순정 펌웨어 <strong>v1.5</strong> 기준)</li>
+<li><strong>순정 펌웨어 준비 필요</strong>: 배포 패키지에는 올림푸스 순정 펌웨어(<code>E0129999.BIN</code>)가 포함되지 않습니다. 본인이 보유한 E-300 v1.5 순정 <code>E0129999.BIN</code> 파일(SHA-256: <code>4ec107f7cc9bbeb04cb378e879627eb65efd7aadb3e0bb38d3d564ae6333dde4</code>)이 필요합니다.</li>
+<li><strong>배터리</strong>: 펌웨어 플래싱 시 반드시 <strong>완충된 배터리</strong>를 사용하세요. 업데이트 도중 전원을 끄거나 CF 카드 도어를 열지 마세요.</li>
+<li><strong>면책 안내</strong>: 커스텀 펌웨어 설치 및 사용에 따른 책임은 사용자 본인에게 있습니다.</li>
+</ul>
+<hr>
+<h2>3. 설치 방법</h2>
+<h3>1단계: 순정 v1.5 펌웨어 패치 (최초 1회)</h3>
+<p>패키지에 포함된 패쳐 중 편한 방법을 선택해 사용하세요.</p>
+<ol>
+<li><strong>브라우저 패쳐 (권장 — Windows / macOS / Linux 공용, 완전 오프라인)</strong></li>
+</ol>
+<ul>
+<li><code>patch_e300_73.html</code> 파일을 더블클릭해 웹 브라우저에서 엽니다.</li>
+<li>언어 옵션을 선택합니다:</li>
+<li><strong>9개 언어 해금 (기본값)</strong>: 한국어를 포함한 9개 내장 언어를 모두 활성화합니다.</li>
+<li><strong>순정 지역 언어 유지</strong>: 카메라 원래의 지역 언어 제한을 유지합니다.</li>
+<li>순정 v1.5 <code>E0129999.BIN</code> 파일을 화면에 끌어다 놓습니다(드래그 앤 드롭).</li>
+<li>생성된 패치 <code>E0129999.BIN</code>을 다운로드합니다.</li>
+</ul>
+<ol>
+<li><strong>Windows 간편 실행 (드래그 앤 드롭)</strong></li>
+</ol>
+<ul>
+<li>순정 <code>E0129999.BIN</code> 파일을 <code>PATCH-E300-73.cmd</code> 위로 끌어다 놓습니다(Python 3 필요).</li>
+<li><code>DCOLYMP/E0129999.BIN</code> 폴더가 자동 생성됩니다.</li>
+</ul>
+<ol>
+<li><strong>명령줄(CLI) 실행 (Windows / macOS / Linux)</strong></li>
+</ol>
+<p>   ```bash</p>
+<p>   python3 patch_e300_73.py E0129999.BIN</p>
+<p>   # 순정 언어 제한을 유지하려면 --stock-langs 옵션 추가</p>
+<p>   ```</p>
+<p>생성된 <code>E0129999.BIN</code> 확인용 SHA-256:</p>
+<ul>
+<li>9개 언어 해금판 (기본): <code>c0b9f38ca4f268bfb1bbb77ef910b5367572d4e6d30a819e3c39d07928004f3f</code></li>
+<li>순정 언어판: <code>dcaa207953f5e41e0b92883758896230c55cc52e19cc6c93aefd30c958bfe2ea</code></li>
+</ul>
+<h3>2단계: 카메라 펌웨어 플래싱 (최초 1회)</h3>
+<ol>
+<li>CF 카드 최상위(루트)에 <code>DCOLYMP</code> 폴더를 만들고 패치된 <code>E0129999.BIN</code>을 넣습니다 (<code>DCOLYMP/E0129999.BIN</code>).</li>
+<li>CF 카드를 E-300에 넣고 기존 E-300 펌웨어 업데이트 절차대로 1회 플래싱합니다.</li>
+<li>업데이트 완료 표시가 뜨면 전원을 끕니다.</li>
+<li>플래싱이 끝난 뒤 CF 카드의 <strong><code>DCOLYMP</code> 폴더를 삭제</strong>합니다.</li>
+</ol>
+<h3>3단계: CF 카드에 모듈 및 레시피 복사</h3>
+<p>패키지의 아래 파일과 폴더를 <strong>디렉터리 구조를 유지한 채 CF 카드 최상위(루트)</strong>에 복사합니다.</p>
+<pre><code>CF 카드 루트/
+├── E3MAIN.MOD
+├── E3BODY.MOD
+├── E3DV2.MOD
+└── DEVELOP/
+    ├── DVTRACE.MOD
+    ├── DVFONT.DAT
+    ├── DVTILES.DAT
+    ├── CATALOG.DAT
+    ├── CATINDEX.DAT
+    ├── DVICON.DAT
+    ├── QUEUEA.DAT
+    ├── QUEUEB.DAT
+    └── *.DVP  (레시피 파일 57종)</code></pre>
+<blockquote><strong>업데이트 시 주의</strong>: 추후 모듈을 업데이트할 때 <code>E3BODY.MOD</code>와 <code>DEVELOP/DVTRACE.MOD</code>는 해시가 연동되어 있으므로 반드시 <strong>같은 버전의 두 파일을 함께</strong> 덮어써야 합니다.</blockquote>
+<hr>
+<h2>4. 일상 사용법</h2>
+<h3>4.1 촬영 및 자동 대기열 적재</h3>
+<ol>
+<li>카메라 화질 설정을 <strong>RAW</strong> 또는 <strong>RAW+JPEG</strong> (<code>SQ</code> / <code>HQ</code> / <code>SHQ</code>)로 설정합니다.</li>
+<li>평소처럼 단사 또는 연사로 촬영합니다.</li>
+<li>촬영된 <code>.ORF</code> 파일은 순정 그대로 저장되며, <code>QUEUE OFF</code> 상태가 아니면 자동으로 현상 대기열에 추가됩니다.</li>
+</ol>
+<h3>4.2 현상 메뉴 열기</h3>
+<ul>
+<li><strong>촬영 대기 화면</strong>에서 <strong>삭제(휴지통 / 🗑)</strong> 버튼을 누르면 <strong>현상 메뉴</strong>가 열립니다.</li>
+</ul>
+<p>  <em>(재생 화면에서는 기존과 동일하게 사진 삭제 기능으로 동작합니다.)</em></p>
+<h4>화면 예시</h4>
+<div class="table-wrap"><table><thead><tr><th>1. 대기열 생성 전 (컬러필름: <code>GOLD 200</code>)</th><th>2. 현상 중 + 잠금 (흑백필름: <code>ACROS</code>)</th><th>3. 현상 완료 (디지털: <code>TEAL ORANGE</code>)</th></tr></thead><tbody>
+<tr><td><img class="lcd" src="data:image/png;base64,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" alt="대기열 생성 전"></td><td><img class="lcd" src="data:image/png;base64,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" alt="현상 중"></td><td><img class="lcd" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAIAAAC6s0uzAAAMF0lEQVR42u3dzXEjNxeGUUUy6wnCIWo9kUwQyqpdpYVLtsweABcXjZ/z1lm5JH4Uzeajr9Wk337+9RsAGOzNQwAAAgwAAgwACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAIMAAgwAAgwACDAACDAAPBk2ConwAAgwAAgwAIMAAIMAPPG9fr1Z+/vH/94KsYCDIAACzAACDAACLAAA3B6XL+G86va6AowAAgwAAiwAAMgwAI8u+tzc95a/Dbvv7fXvc34qQHaLp56Fcte0X11OyNjLMACLMCAAAvwv2Pwam3xKP/e8lsrv58zBHhMyAEEWIAFWIABAT4pwFfl4kF6KsB97+GrR+/7PxdgYN249oplxu0IsAALMCDAAtz70p74C308mfHTxXkBvv8lpuT+R07RyzAgwAIswAIMCLAA7xLgku+d4RT0mJ/dKWggHtenYln7IRslG/rYCrAACzAgwAKc8jak+/sw29uQ+ga4/OsFGBBgARZgAQYEWICfeBtS2yVLkYuPslMU/4lqL8LKvkwMOO3iqdkukpotqAIswAIMCPCpAZ4hVyP/1/Puz8iLpwQYBFiABViABRgQYAF+LsDlp697faTlmHvb9x5mXDIG7BrU2T4cY6egCrAACzAIsACfF+ArsPGnT/PyM89p4V5vfwIEWIAFWIAFGBBgAV7toq34B2WU33I88AIMlEfXRVICLMACDAiwAAtwTQhrk5l3y30v73IRFgiwAAuwAAswIMAC/PvN0xfgnIuwXCQlwAAIsAADIMACLMAACLAAA7BPgG2eXyYEGECATYABEGABBkCABViAASgN8I8fP2kgwAAIsAADIMACLMAACLAAAyDAAizAAAIswAIMgAALsAADCDACDIAACzAAAowAAyDAAgyAAAuwAAMgwAIMgAALsAADCLAACzAAAizAAgwgwP/1cdgEGAABFmABBhBgARZgAARYgAFwEZaLsAQYAAEWYAAEWIAFGAABFmAABFiABRhAgBFgAARYgAUYQIARYABGBtgHcQgwAAIswAAIsAALMAACLMAAuAjLRVgCDIAACzAAAizAAgwgwAgwAAL8f97fP6pcv96aCTAAAizAAgwgwAIswAAIsAADsHOAZ/hADAEGQIAFWIABEGABBkCABViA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rBDg2tPI/jUAIMACDAArBxgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgDwEACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACLBHAQAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgAHvU3EypvU8qtJw8AAAAASUVORK5CYII=" alt="현상 완료"></td></tr>
+<tr><td>촬영 전 카테고리·프리셋·그레인을 선택합니다.</td><td>현재 파일명, 진행 바, 진행 장수(<code>2/4</code>), 우하단 <code>LOCK</code>을 표시합니다.</td><td><code>완료</code>와 소요 시간(<code>00:18</code>), 총 작업 장수(<code>4/4</code>)가 유지됩니다.</td></tr>
+</tbody></table></div>
+<h3>4.3 메뉴 조작법</h3>
+<ul>
+<li><strong>상 / 하 버튼</strong>: 항목 이동</li>
+</ul>
+<ol>
+<li><strong>그룹</strong>: 프리셋 그룹 선택 (<code>STOCK</code> 및 필름/룩 그룹)</li>
+<li><strong>프리셋</strong>: 룩 레시피 선택 (특수 항목: <code>ORIGINAL</code>, <code>QUEUE OFF</code>)</li>
+<li><strong>그레인</strong>: 필름 그레인 강도 선택</li>
+<li><strong><code>LOCK</code> (우측 하단 자물쇠)</strong>: 대기열이 있거나 현상 중일 때 표시</li>
+</ol>
+<ul>
+<li><strong>좌 / 우 버튼</strong>: 현재 줄의 설정값 변경</li>
+<li><strong>OK 버튼</strong>: 선택 확정 / 대기열 현상 시작 / <code>LOCK</code> 잠금·해제 토글</li>
+<li><strong>MENU 버튼</strong>: 현상 메뉴 닫기 (잠금 해제 상태일 때)</li>
+<li><strong>DEL 버튼</strong>: 원본 <code>.ORF</code>가 삭제된 대기열 항목 제거 (<code>DEL: REMOVE</code>) 또는 대기 상태에서 닫기</li>
+</ul>
+<h3>4.4 진행률 및 총 작업 장수 표시</h3>
+<ul>
+<li><strong>현상 중</strong>: 상태 줄에 현재 파일명, 진행 바, 우측에 진행 장수(예: <code>1/4</code> → <code>4/4</code>)가 표시됩니다.</li>
+<li><strong>현상 완료 후</strong>: <code>완료</code> 및 소요 시간 옆에 <strong>총 작업 장수(예: <code>4/4</code>)</strong>가 그대로 유지되어 몇 장이 현상되었는지 한눈에 확인할 수 있습니다.</li>
+</ul>
+<h3>4.5 잠금 모드(<code>LOCK</code>) 및 완료 후 자동 종료(<code>LOCK&gt;OFF</code>)</h3>
+<p>여러 장을 현상하는 동안 카메라를 내려놓거나 이동할 때 오작동을 방지할 수 있습니다.</p>
+<ol>
+<li>현상 화면에서 <strong>아래 방향키</strong>로 우측 하단 <strong><code>LOCK</code></strong> 자물쇠를 선택하고 <strong>OK</strong>를 누릅니다.</li>
+<li>잠금 상태에서는:</li>
+</ol>
+<ul>
+<li>셔터, MENU, DEL, 방향키 등 다른 버튼 입력이 모두 무시되어 현상이 취소되지 않습니다.</li>
+<li><strong>OK 버튼을 한 번 더</strong> 누르면 즉시 잠금이 해제됩니다.</li>
+<li>대기열이 <code>0</code>장이 되어 현상이 끝나면 <strong>자동으로 잠금이 해제</strong>됩니다.</li>
+</ul>
+<ol>
+<li><strong>현상 완료 후 자동 종료 (<code>LOCK&gt;OFF</code>)</strong>:</li>
+</ol>
+<ul>
+<li><strong><code>LOCK</code></strong> 상태에서 카메라의 <strong>전원 스위치를 OFF</strong>로 내립니다.</li>
+<li>표시가 <strong><code>LOCK&gt;OFF</code></strong>로 바뀌며, 남은 대기열을 모두 현상 완료한 직후 <strong>카메라 전원이 자동으로 꺼집니다</strong>.</li>
+<li><em>(즉시 강제 종료가 필요하면 전원 스위치를 다시 ON→OFF 하거나 OK로 잠금을 해제하세요.)</em></li>
+</ul>
+<hr>
+<h2>5. 안전 부팅 및 순정 복구</h2>
+<ul>
+<li><strong>임시 순정 부팅 (안전 부팅)</strong>: <strong>MENU 버튼을 누른 채</strong> 전원을 켜면 CF 카드 모듈을 로드하지 않고 순정 E-300 v1.5 상태로 부팅됩니다.</li>
+<li><strong>재플래싱 없이 일시 비활성화</strong>: CF 카드 루트의 <code>E3MAIN.MOD</code> 파일을 삭제하거나 이름을 변경하면 순정 상태로 동작합니다.</li>
+<li><strong>완전 순정 복구</strong>: 패치하지 않은 순정 E-300 v1.5 <code>E0129999.BIN</code> 파일을 <code>DCOLYMP/E0129999.BIN</code>에 넣어 플래싱하면 원래대로 복구됩니다.</li>
+</ul>
+<hr>
+<h2>6. 문제 해결 (FAQ)</h2>
+<ul>
+<li><strong>삭제(🗑) 버튼을 눌러도 현상 메뉴가 열리지 않습니다.</strong></li>
+<li>재생 화면이 아닌 <strong>촬영 대기 화면</strong>에서 눌렀는지 확인하세요.</li>
+<li><code>E3MAIN.MOD</code>, <code>E3BODY.MOD</code>, <code>E3DV2.MOD</code>, <code>DEVELOP/DVTRACE.MOD</code>가 모두 <strong>동일한 버전</strong>으로 올바른 경로에 복사되었는지 확인하세요.</li>
+<li>전원을 켤 때 <code>MENU</code> 버튼이 눌려 있지 않았는지 확인하세요.</li>
+<li><strong>모듈 업데이트 후 커스텀 기능이 동작하지 않습니다.</strong></li>
+<li><code>E3BODY.MOD</code>와 <code>DEVELOP/DVTRACE.MOD</code>는 반드시 함께 교체해야 합니다.</li>
+<li><strong>화면에 <code>DEL: REMOVE</code>가 표시됩니다.</strong></li>
+<li>대기열에 있던 <code>.ORF</code> 원본 파일이 현상 전에 삭제된 상태입니다. <strong>DEL</strong> 버튼을 눌러 해당 항목을 대기열에서 정리하세요.</li>
+</ul></article>
+  <article id="doc-en"><h1>Olympus E-300 Custom Firmware (DV2D73-A) — User Manual</h1>
+<h2>1. Overview</h2>
+<p><strong>DV2D73-A</strong> is a modular custom firmware extension for the <strong>Olympus E-300 (firmware v1.5)</strong>.</p>
+<p>It adds an in-camera RAW film/look development queue right on the camera body while keeping your original <code>.ORF</code> RAW files completely untouched.</p>
+<h3>Key Features</h3>
+<ul>
+<li><strong>In-Camera Film &amp; Look Development Queue</strong>: Shoot in RAW (or RAW+JPEG) and develop queued <code>.ORF</code> files into styled JPEGs directly on the E-300 using 57 built-in <code>.DVP</code> look recipes (color, monochrome, and optional film grain).</li>
+<li><strong>Non-Destructive Workflow</strong>: Your original <code>.ORF</code> files are always saved by stock firmware without modification.</li>
+<li><strong>Continuous Burst Support</strong>: Multiple shots taken in continuous drive are tracked concurrently and queued reliably.</li>
+<li><strong>Modular CF-Card Architecture</strong>: After the one-time host firmware patch, all runtime modules (<code>E3MAIN.MOD</code>, <code>E3BODY.MOD</code>, <code>E3DV2.MOD</code>, <code>DEVELOP/DVTRACE.MOD</code>) live on the CF card. Future module updates require <strong>no reflashing</strong>.</li>
+<li><strong>9-Language Menu Unlock (Optional, Enabled by Default)</strong>: Unlocks all 9 languages already present in the E-300 v1.5 ROM (Japanese, English, German, French, Spanish, Simplified Chinese, Traditional Chinese, Korean, Portuguese) regardless of body region.</li>
+<li><strong>Multilingual Develop Screen</strong>: Automatically displays the Develop menu in <strong>English</strong>, <strong>Korean</strong>, or <strong>Japanese</strong> based on the camera&#x27;s language setting (all other languages fall back to English).</li>
+<li><strong>Lock Mode (<code>LOCK</code>) &amp; Deferred Power-Off (<code>LOCK&gt;OFF</code>)</strong>: Prevents accidental button presses from cancelling an active queue, and lets you switch the camera OFF to automatically power down once the queue finishes.</li>
+<li><strong>Auto-Sleep Protection</strong>: Temporarily inhibits camera auto-sleep while developing so long batches are not interrupted (low-battery protection remains active).</li>
+<li><strong>Auto Date/Time Prompt on Clock Reset</strong>: Automatically opens the stock date/time setup screen once on power-on when the internal clock has been reset (e.g., after battery removal).</li>
+</ul>
+<hr>
+<h2>2. Before You Start (Important Safety Notice)</h2>
+<ul>
+<li><strong>Supported Camera</strong>: Olympus E-300 running or updating to official firmware <strong>v1.5</strong>.</li>
+<li><strong>Official Firmware Required</strong>: This package does <strong>not</strong> include Olympus OEM firmware. You must supply your own official E-300 v1.5 <code>E0129999.BIN</code> file (SHA-256: <code>4ec107f7cc9bbeb04cb378e879627eb65efd7aadb3e0bb38d3d564ae6333dde4</code>).</li>
+<li><strong>Battery</strong>: Use a <strong>fully charged battery</strong> during firmware flashing. Never turn off the camera or open the CF card door while updating firmware.</li>
+<li><strong>Disclaimer</strong>: Custom firmware is used at your own risk.</li>
+</ul>
+<hr>
+<h2>3. Installation Guide</h2>
+<h3>Step 1: Patch Your Official v1.5 Firmware (One-Time Only)</h3>
+<p>Choose any one of the following patchers included in the release package:</p>
+<ol>
+<li><strong>Browser Patcher (Recommended — Windows / macOS / Linux, 100% Offline)</strong></li>
+</ol>
+<ul>
+<li>Double-click <code>patch_e300_73.html</code> to open it in your web browser.</li>
+<li>Choose language option:</li>
+<li><strong>Unlock all 9 languages (default)</strong> — enables all 9 built-in languages including Korean.</li>
+<li><strong>Keep stock region languages</strong> — leaves the camera&#x27;s original language list unchanged.</li>
+<li>Drag and drop your official v1.5 <code>E0129999.BIN</code> onto the page.</li>
+<li>Download the patched <code>E0129999.BIN</code>.</li>
+</ul>
+<ol>
+<li><strong>Windows Drag-and-Drop</strong></li>
+</ol>
+<ul>
+<li>Drag your official <code>E0129999.BIN</code> onto <code>PATCH-E300-73.cmd</code> (requires Python 3).</li>
+<li>A <code>DCOLYMP/E0129999.BIN</code> folder will be created automatically.</li>
+</ul>
+<ol>
+<li><strong>Command Line (Windows / macOS / Linux)</strong></li>
+</ol>
+<p>   ```bash</p>
+<p>   python3 patch_e300_73.py E0129999.BIN</p>
+<p>   # Add --stock-langs to keep stock region language limits</p>
+<p>   ```</p>
+<p>Expected patched <code>E0129999.BIN</code> SHA-256:</p>
+<ul>
+<li>9-language unlock (default): <code>c0b9f38ca4f268bfb1bbb77ef910b5367572d4e6d30a819e3c39d07928004f3f</code></li>
+<li>Stock region languages: <code>dcaa207953f5e41e0b92883758896230c55cc52e19cc6c93aefd30c958bfe2ea</code></li>
+</ul>
+<h3>Step 2: Flash the Patched Firmware (One-Time Only)</h3>
+<ol>
+<li>Format or prepare a reliable CF card and create a folder named <code>DCOLYMP</code> in the root directory.</li>
+<li>Copy the patched <code>E0129999.BIN</code> into <code>DCOLYMP/E0129999.BIN</code>.</li>
+<li>Insert the CF card into the E-300 and run the standard Olympus firmware update procedure (hold <strong>OK</strong> while powering ON, or follow the standard E-300 CF update screen).</li>
+<li>Wait until the camera signals update completion, then turn the camera OFF.</li>
+<li><strong>Delete the <code>DCOLYMP</code> folder</strong> from the CF card after flashing.</li>
+</ol>
+<h3>Step 3: Copy Runtime Modules and Recipes to the CF Card</h3>
+<p>Copy the following files and folder directly to the <strong>root directory of your CF card</strong>, preserving the folder structure:</p>
+<pre><code>CF_CARD_ROOT/
+├── E3MAIN.MOD
+├── E3BODY.MOD
+├── E3DV2.MOD
+└── DEVELOP/
+    ├── DVTRACE.MOD
+    ├── DVFONT.DAT
+    ├── DVTILES.DAT
+    ├── CATALOG.DAT
+    ├── CATINDEX.DAT
+    ├── DVICON.DAT
+    ├── QUEUEA.DAT
+    ├── QUEUEB.DAT
+    └── *.DVP  (57 look recipe files)</code></pre>
+<blockquote><strong>Note for Future Updates</strong>: Whenever you update <code>E3BODY.MOD</code>, always copy <code>DEVELOP/DVTRACE.MOD</code> from the same release together — <code>E3BODY.MOD</code> verifies the exact SHA-256 hash of <code>DEVELOP/DVTRACE.MOD</code>.</blockquote>
+<hr>
+<h2>4. Everyday Usage</h2>
+<h3>4.1 Shooting &amp; Automatic Queueing</h3>
+<ol>
+<li>Set your E-300 recording mode to <strong>RAW</strong> or <strong>RAW+JPEG</strong> (<code>SQ</code> / <code>HQ</code> / <code>SHQ</code>).</li>
+<li>Shoot normally (single shot or continuous burst).</li>
+<li>Each <code>.ORF</code> file is saved untouched by stock firmware and automatically added to the in-camera development queue (unless <code>QUEUE OFF</code> is selected).</li>
+</ol>
+<h3>4.2 Opening the Develop Menu</h3>
+<ul>
+<li>From <strong>shooting standby</strong>, press the <strong>Delete (Trash / 🗑)</strong> button to open the <strong>Develop</strong> screen.</li>
+</ul>
+<p>  <em>(In Playback mode, the Delete button continues to work normally for erasing photos.)</em></p>
+<h4>Screen Examples</h4>
+<div class="table-wrap"><table><thead><tr><th>1. Before Queue (Color Film: <code>GOLD 200</code>)</th><th>2. Developing + Lock (B&amp;W Film: <code>ACROS</code>)</th><th>3. Completed (Digital: <code>TEAL ORANGE</code>)</th></tr></thead><tbody>
+<tr><td><img class="lcd" src="data:image/png;base64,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AHvimpmZAAuwmZmZAJuZmQmwAJuZmQmwmZmZAAuwmZmZAJuZmQmwAJuZmQmwmZmZAAuwmZkJsACbmZkJsJmZmQALsJmZmQCbmZkJsACbmZkJsJmZmQADAHEEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEOCzyn+Q07kf+VR7y/L7f7xN+w+igr7P6nNHWfvvCAiwACPAAgwC3ONFpPYeooPtRYpZAtwSWs9tEGABBgEGAR718nEuePf/N/qUtRcpcga4JbSe2yDAAgwCDAIc8/IRcRGWACPAAgwCLMAgwEDWU9B9TymP+balc5d6Qc4Ae26DAAswCDAI8NgT0X0DXPuyJcCsFOBex5rnNgiwAIMAgwD3eBFpeZO8vm8m4K0omSvAcW/j6rkNAizAIMAgwACAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwACDAACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAgwAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwACDAACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAgwAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAIMAeBQAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYAAQYI8CAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAECA378crQd1MGHcAAAAAElFTkSuQmCC" alt="Before Queue"></td><td><img class="lcd" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAIAAAC6s0uzAAAMZElEQVR42u3dTVIbOxSA0awk44wZs+y3CHbV+Rmk8uLYSLq6klo6t84gRTUGjLs/l5CdL9/e/wMABvviLgAAAQYAAQYABBgABBgAEGAAEGAAQIAB+CwGyeMeFmAABFiAARBgAQZAgAVYgAGYE+C3t/ffPv6YPz9eQoAFGAABFmAABBgBBkCABRiAtQIcIcACDIAACzAAAowAAyDAAgzA/AB7Iw4BBkCABRgAARZgAQZAgAUYgD3DudoIMAACLMACDCDAAizAAAiwAAswwCkB/th0BBgAARbgVQN8PUz28a8/K+/46+Vk3J8Zv/68+7/245Hf1zqPTxBgARZgARZgAUaABfi8ANdecCPH134/fY+PfFbtLWd8lfH3/2q/376PTxBgARZgARZgAUaABViABXjtJegTAhxZEhdgBFiABViABViAQYAFuN8FN3tTzJjbz/slrRbg2vuz/KeI3L4AI8DXpiPAAizAAizACLAA7/UypNoLdF7M1l+CzniZ05gl4ozf75gAexkSAizAAizAAizAIMACfIcL9H0DPGbxMzvAbX8CWPllSCDAcwO803/eIMACLMACjAAL8NkBblsSzN7kNeZpwdwl6HXun/FvNTp3ex0IsAALsAALsAAjwAJ85wADIMB5Ad7pTTwEGECABViAARBgAQZAgAVYgAEQ4H/HtfYYAQZAgAUYAAEWYAEGQIAFGAAB3ifAK8RYgAEEWIAFGAABFmAABFiABRiAVwE+YT4SZlaMBRhAgAVYgAEQYAEGQIAFWIABiAa49j+6L9kYVXJM5PazAzxr05YAAwiwAAswAAIswAAIsAALMAAtAS4JZ69IZ9z+yACXjAADIMACDIAAC7AAAwiwAAswAKsEuHZTVcZGqsjXEmAABFiABRhAgAVYgAEQYAEWYAABXmsTViTGAgyAAAuwAAMIsAALMAACLMACDCDA7YGMbNrK+M8bSv7jhIxjBBgAARZgAARYgAUYQIAFWIABWCXAO41NWAAIsAALMIAAC7AAAyDAAizAAMcE+Prp69dvP2z1bwEGQIAFWIAB+F+AN0zvr38LMAACLMACDMB5S9ArjAADIMACDIAl6PwlaAEGQIAFWIABBPiMJeitfncevgACLMACDIAl6KdL0AIMgAALsAAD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bIwRYBBgY4wRYARYgI0xAgwCbIwxxpzxZFGAjTHGmDsHGAAQYAAQYABAgAFAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAQIABQIABQIABAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAUCAAQABBgABBgAEGAAEGAAQYID7ucwWI8AAAmwEGAABFmABBhBgI8AACLAAAyDARoABBNgIMAACbAQY4LwAi7cAAyDARoABdg/w62NkWIABEGABFmAAATYCDIAAC7AAA5wY4NpU99osVv793P3JhAADCLAACzAArQEeGfJ4ICO3v8dCugADCLAACzAAdwvwsyMzArzTJjIBBhBgARZgAPoFOLJJSoAFGAABFmABBhDgeQG2CQsAARZgAQYQ4M/+C0IvQxJgAARYgAUYwMuQ6nPurSgFGECABViAAdglwEaAARBgARZggFUDbAQYAAE2AgwgwEaAARBgI8AAAmwEGAABFmABBhBgI8AACLAAAyDARoABBNgIMADQnwADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwADfAeRynJp61CSHAAAAABJRU5ErkJggg==" alt="Developing"></td><td><img class="lcd" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAIAAAC6s0uzAAALSUlEQVR42u3dQXLTShSG0awkYxbBEj3OSlhEdiVmVAoT09333u6WdP46I8rkJUbWlycU8/bj5y8AYLI3TwEACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAA8DKsHVOgAFAgAFAgAUYAAQYAPaN6/Hxf4/H5x+rYizAAAiwAAOAAAOAAAswAHeP69dwftUbXQEGAAEGAAEWYAAEWIABYN7NU9/FMiu6332cmTEWYAAE+PwBPp5W/fjXv6vu8cfLVTyfFX/8dc9/769H/rz2OT4BARZgARZgAQYBvl+Ae0+4kcf3fj65j4/8rt6PXPFfmf/87/bnm3t8grhmvTnGzOgKsAALsACDAAuwAO8U4DmBv3aAI5fEBRgEWIAFWIAFGARYgPNOuNU3xcz5+HV/SLsFuPf5bP8qIh9fgGFVXFfFsvdNNlo29bkVYAEWYAEGAb5IgKtP0HUx2/8SdMWPOc25RFzx5zsnwH4MCQEWYAEWYAEWYBBgAT7DCfq8AZ5z8bM6wGN/BbDzjyHBnW+e2u0mqd2CKsACLMACDAIswPU3AVXf5DXn24K1l6D3eX7mv9Xo2tvrQIAFWIAFWIAFGAEW4DMHGICdg7rbm2NcKagCDCDAAizAAAiwAAswgAALsAADkBldN0kJMAACLMACDCDAAizAAAiwAAswwL1uwnKTlAADIMACDIAAC7AAAyDAAgzAdQJs+3wzIcAAAmwCDIAACzAAAizAAgxAa4Df338wQIABEGABBkCABViAARBgAQZAgAVYgAEEWIAFGAABFmABBhBgBBgAARZgAAQYAQZAgAUYAAEWYAEGQIAFGAABFmABBhBgARZgAARYgAUYQID/9nmzCTAAAizAAgwgwAIswAAIsAAD4CYsN2EJMAACLMAACLAACzAAAizAAAiwAAswgAAjwAAIsAALMIAAI8AAzAywN+IQYAAEWIABEGABFmAABFiAAXATlpuwBBgAARZgAARYgAUYQIARYAAE+F8ej88ux8fbMAEGQIAFWIABBFiABRgAARZgAK4c4B3eEEOAARBgARZgAARYgAEQYAEWYADchCXAAAiwAAswgAALsAADIMACLMAAAizAAgyAAAuwoxZAgAVYgAEQYAEGQIDvQ4ABEGABBkCABViAARBgAQZAgAVYgAEEWIAFGAABFmABBhBgBBiAygBbfAIMgAALMAACLMACDIAACzAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAPA/QJ8PK3l8b0fs+Xj9z6+9/Ov/shjzxVnVHcsVR/bY6/N3uPZkY8AC7AAI8ACDPsFeOxFMnYSqfh84o/vzWr7452A7hDgsW9Mq1+b1Y/P/UpBgAVYgBFgAYZdAzwWmJ1TLcDsFuDIkVMX4N5j2/GPAAuwACPAAgwCnH3LSfvFsUiA6y65I8DxY1uAQYAF2KlHgAXYqwABrr8FY89L0BUB9gMY7HAJeocAuwkLARZgAUaABRjuegl6hx+92PPHipx6BLjitbDPJeix1xoIsAALMAIswLA6wO0Xl+ZcFqt+68r4ZTQX34gcS5HHr7phMOsGRq8LBFiABRgBFmDYI8AAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwABw1QAfZmZmN54Am5mZCbCZmZkAC7CZmZkAm5mZCbAAm5mZCbCZmZkAC7CZmZkAm5mZCbAAm5mZCbCZmZkAm5mZCfA+Ae79vfHHv/5ddY/3LYvNeWFnHdtff1f7ZzXzq859fPzrzf2snCsEWIAF2ARYgAXYrhvg9oM4/vjck8jYS8ILyXJf5NXHam6qs77S3HNF/Otdey4yARZgLy0TYAEWYBNgATYBzji21wb49V/rVJwrxlI99nk6SwiwAAuwCbAAC7AJcM+NCb1PQcVlt7obPcxyAzx2ifW8Aa7+escCPHYTlqNdgAVYgE2ABViA7SoB3vmkkHuJW4BtbYDnvDb3CfBYUMfORb2fZ8W5xQRYgAXYBFiABdhr82yXoAXYbJ8A7xOMOTdVRT7+2htITYAFWIBNgAVYgO3qAW4/iCNv/zb2FAuw7Rng9rdNHftmtO7WofirrPoS8aq3uTUBFmABNgEWYAG28wTYzMxMgAXYzMxMgM3MzARYgM3MzATYzMxMgAXYzMxMgM3MzATYzMxMgAXYzMxMgM3MzARYgM3MzATYzMxMgAXYzMxMgM3MzARYgM3MzATYzMzsvgEGAAQYAAQYABBgABBgABBgzwIACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAMwNcPs/5DT2Tz71PrL94z8/Jv4PUUHdsRp5rTm2QYAFGAQYBDjjJBJ5fO+ppyLYAsyqALcfe/HXGiDAAgwCDAI8K73xk071JWunLdZ+2yrAIMAC7LSFAAPnCXDFTVgCjABn3bTlmQcBFmAEWIBBgNddRqs7iYw90qkKl6ABARZgBFiAQYDX3VQV+bElAeZcGRZgEGABdtpCgIEzBLj37fEil+PqbvJy2mJ+gCPHqgCDAAswCDAwN8AAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAHsKAECAAUCAAQABBgABBgAEGAAEGAAQYAAQYABAgAFAgAFAgAEAAQYAAQYABBgABBgAEGAAEGAAQIABQIABQIABAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAUCAAYBzBfh4WsXjX//K64/f8l+BfVS/piKfVcXnT9YzP+fxCLAAI8ACLMACLMD9gZz5eDjvCbclY72Pj3xDUHFOIOuZj3yr5NkWYAEGAUaABTg7wL2//t0hIsAIcDzA1ad1r0cBRoBBgAVYgAVYgGcF2IHFlU67ua+RmbcCeQ1mfRPmmyQBFmAQYAEWYO4U4LHLcXCNHzvJvVGxOsBuwhJgBBgEWIAFWIAFOOPxAowAC/B9/gKi/S/UIm+T4i8LBFiAQYARYAGOHS4Vjx+7acuBxTVOwbmPzzpluxFy1Tdkuf/j4c9IgAUYBBgBFmAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAE2FMAAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwAAgwACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwAAgwACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwAAgwACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAALsWQAAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYAEjxG55TfzM5lFhHAAAAAElFTkSuQmCC" alt="Completed"></td></tr>
+<tr><td>Choose Category, Preset, and Grain before shooting.</td><td>Shows active file, progress bar, batch counter (<code>2/4</code>), and <code>LOCK</code> badge.</td><td>Shows <code>DONE</code>, elapsed time (<code>00:18</code>), and total processed count (<code>4/4</code>).</td></tr>
+</tbody></table></div>
+<h3>4.3 Menu Controls</h3>
+<ul>
+<li><strong>Up / Down</strong>: Move between rows:</li>
+</ul>
+<ol>
+<li><strong>Group</strong>: Select preset category (<code>STOCK</code> or film/look groups)</li>
+<li><strong>Preset</strong>: Select look recipe (or special modes: <code>ORIGINAL</code>, <code>QUEUE OFF</code>)</li>
+<li><strong>Grain</strong>: Select film grain strength</li>
+<li><strong><code>LOCK</code> (bottom-right padlock)</strong>: Appears when photos are queued or developing</li>
+</ol>
+<ul>
+<li><strong>Left / Right</strong>: Change the selected item on the current row.</li>
+<li><strong>OK</strong>: Confirm selection / start developing queued photos / toggle <code>LOCK</code>.</li>
+<li><strong>MENU</strong>: Exit the Develop screen (when unlocked).</li>
+<li><strong>DEL</strong>: Remove a job whose <code>.ORF</code> file was deleted (<code>DEL: REMOVE</code>), or exit when idle.</li>
+</ul>
+<h3>4.4 Progress &amp; Batch Counter</h3>
+<ul>
+<li><strong>While developing</strong>: The status line displays the current <code>.ORF</code> filename, progress bar, and batch counter on the right (e.g., <code>1/4</code> → <code>4/4</code>).</li>
+<li><strong>After completion</strong>: Displays <strong>Done</strong>, elapsed time, and the final processed count (e.g., <code>4/4</code>) so you can verify how many photos were developed.</li>
+</ul>
+<h3>4.5 Lock Mode (<code>LOCK</code>) &amp; Deferred Power-Off (<code>LOCK&gt;OFF</code>)</h3>
+<p>When developing a batch and you want to put the camera down without accidentally cancelling:</p>
+<ol>
+<li>Press <strong>Down</strong> to highlight the bottom-right <strong><code>LOCK</code></strong> padlock and press <strong>OK</strong>.</li>
+<li>While locked:</li>
+</ol>
+<ul>
+<li>All buttons (Shutter, MENU, DEL, Arrows, etc.) are safely ignored.</li>
+<li>Press <strong>OK once</strong> at any time to unlock manually.</li>
+<li>When the queue reaches <code>0</code>, <strong><code>LOCK</code> unlocks automatically</strong>.</li>
+</ul>
+<ol>
+<li><strong>Auto Power-Off After Queue (<code>LOCK&gt;OFF</code>)</strong>:</li>
+</ol>
+<ul>
+<li>While <strong><code>LOCK</code></strong> is active, turn the camera&#x27;s <strong>Power switch OFF</strong>.</li>
+<li>The badge changes to <strong><code>LOCK&gt;OFF</code></strong>. The camera finishes the remaining queue and then <strong>powers off automatically</strong>.</li>
+<li><em>(To force an immediate shutdown, switch power ON and OFF again, or unlock with OK.)</em></li>
+</ul>
+<hr>
+<h2>5. Safe Boot &amp; Reverting to Stock</h2>
+<ul>
+<li><strong>Temporary Stock Boot (Safe Boot)</strong>: Hold the <strong>MENU</strong> button while turning the camera ON. The loader skips all CF card modules and boots the camera as pure stock E-300 v1.5 for that power cycle.</li>
+<li><strong>Disable Without Reflashing</strong>: Simply remove or rename <code>E3MAIN.MOD</code> on your CF card.</li>
+<li><strong>Revert Firmware Permanently</strong>: Flash your unmodified official E-300 v1.5 <code>E0129999.BIN</code> via <code>DCOLYMP/E0129999.BIN</code>.</li>
+</ul>
+<hr>
+<h2>6. Troubleshooting</h2>
+<ul>
+<li><strong>Develop screen does not open when pressing Delete</strong>:</li>
+<li>Confirm you are in shooting standby (not Playback mode).</li>
+<li>Verify <code>E3MAIN.MOD</code>, <code>E3BODY.MOD</code>, <code>E3DV2.MOD</code>, and <code>DEVELOP/DVTRACE.MOD</code> are all from the <strong>same</strong> release package and placed in the exact paths above.</li>
+<li>Make sure you did not hold <code>MENU</code> during power-on.</li>
+<li><strong>Camera boots normally without custom features after a module update</strong>:</li>
+<li><code>E3BODY.MOD</code> and <code>DEVELOP/DVTRACE.MOD</code> must always be updated as a matched pair.</li>
+<li><strong>A queued photo shows <code>DEL: REMOVE</code></strong>:</li>
+<li>The original <code>.ORF</code> file was removed from the CF card before development. Press <strong>DEL</strong> to clear that entry from the queue.</li>
+</ul></article>
+  <article id="doc-ja"><h1>Olympus E-300 カスタムファームウェア (DV2D73-A) — ユーザーマニュアル</h1>
+<h2>1. 概要</h2>
+<p><strong>DV2D73-A</strong> は <strong>Olympus E-300（ファームウェア v1.5）</strong> 向けのモジュール式カスタムファームウェア拡張です。</p>
+<p>オリジナルの <code>.ORF</code> RAW ファイルは純正のまま一切変更せずに保存しつつ、カメラ本体内でフィルム／ルックプリセットによるキュー現像（JPEG生成）を行います。</p>
+<h3>主な機能</h3>
+<ul>
+<li><strong>カメラ内フィルム／ルック キュー現像</strong>: RAW（または RAW+JPEG）で撮影した <code>.ORF</code> ファイルを、57種類の <code>.DVP</code> レシピ（カラー・モノクロ・フィルムグレイン対応）でカメラ内で直接現像します。</li>
+<li><strong>非破壊ワークフロー</strong>: オリジナルの <code>.ORF</code> ファイルは常に純正ファームウェアにより無改変で保存されます。</li>
+<li><strong>連写キュー対応</strong>: 連写で複数枚を連続保存した場合も、取りこぼしなくすべて現像キューに登録されます。</li>
+<li><strong>モジュール式 CF ランタイム</strong>: 初回のみホストファームウェアをパッチすれば、実行モジュール（<code>E3MAIN.MOD</code>、<code>E3BODY.MOD</code>、<code>E3DV2.MOD</code>、<code>DEVELOP/DVTRACE.MOD</code>）はすべて CF カードから読み込まれます。以降のモジュール更新では<strong>再フラッシュ不要</strong>です。</li>
+<li><strong>9言語メニュー解放（デフォルト有効・選択可能）</strong>: E-300 v1.5 ROM 内に収録済みの9言語（日本語・英語・ドイツ語・フランス語・スペイン語・簡体字中国語・繁体字中国語・韓国語・ポルトガル語）を、ボディ地域制限に関係なくすべて選択できます。</li>
+<li><strong>多言語現像メニュー UI</strong>: カメラの言語設定に応じて、現像画面を <strong>日本語 / 韓国語 / 英語</strong> で自動表示します（その他の言語は英語表示）。</li>
+<li><strong>ロックモード (<code>LOCK</code>) ＆ 現像完了後自動電源OFF (<code>LOCK&gt;OFF</code>)</strong>: 現像中の誤操作によるキャンセルを防ぎ、ロック中に電源スイッチを OFF にすると残りキューの現像完了後に自動で電源が切れます。</li>
+<li><strong>現像中のオートスリープ保護</strong>: キュー現像中はオートスリープを一時的に無効化し、処理の中断を防ぎます（バッテリー低下時の安全終了は維持されます）。</li>
+<li><strong>内蔵時計リセット時の日時設定画面自動表示</strong>: バッテリー抜き取りや放電などで内蔵時計（RTC）が初期化された場合、電源投入時に1回だけ純正の日時設定画面を自動で開きます。</li>
+</ul>
+<hr>
+<h2>2. ご使用前の注意事項</h2>
+<ul>
+<li><strong>対応機種</strong>: Olympus E-300（公式ファームウェア <strong>v1.5</strong> ベース）</li>
+<li><strong>公式ファームウェアのご用意</strong>: 本パッケージにはオリンパス純正ファームウェア（<code>E0129999.BIN</code>）は含まれていません。ご自身で用意した E-300 v1.5 純正 <code>E0129999.BIN</code>（SHA-256: <code>4ec107f7cc9bbeb04cb378e879627eb65efd7aadb3e0bb38d3d564ae6333dde4</code>）が必要です。</li>
+<li><strong>バッテリー</strong>: ファームウェア書き換え時は必ず<strong>満充電のバッテリー</strong>を使用してください。更新中に電源を切ったり CF カード蓋を開けたりしないでください。</li>
+<li><strong>免責事項</strong>: カスタムファームウェアの導入・使用は自己責任でお願いいたします。</li>
+</ul>
+<hr>
+<h2>3. インストール手順</h2>
+<h3>ステップ 1: 公式 v1.5 ファームウェアのパッチ作成（初回のみ）</h3>
+<p>パッケージに含まれるパッチャーから使いやすい方法を選んでください。</p>
+<ol>
+<li><strong>ブラウザ版パッチャー（推奨 — Windows / macOS / Linux 対応・完全オフライン）</strong></li>
+</ol>
+<ul>
+<li><code>patch_e300_73.html</code> をダブルクリックして Web ブラウザで開きます。</li>
+<li>言語オプションを選択します:</li>
+<li><strong>9言語解放（デフォルト）</strong>: 日本語・英語・韓国語を含む内蔵9言語をすべて有効化します。</li>
+<li><strong>純正リージョン言語を維持</strong>: ボディ本来の地域言語設定を維持します。</li>
+<li>純正 v1.5 の <code>E0129999.BIN</code> を画面にドラッグ＆ドロップします。</li>
+<li>生成されたパッチ済み <code>E0129999.BIN</code> をダウンロードします。</li>
+</ul>
+<ol>
+<li><strong>Windows ドラッグ＆ドロップ</strong></li>
+</ol>
+<ul>
+<li>純正 <code>E0129999.BIN</code> を <code>PATCH-E300-73.cmd</code> にドラッグ＆ドロップします（Python 3 が必要）。</li>
+<li><code>DCOLYMP/E0129999.BIN</code> が自動生成されます。</li>
+</ul>
+<ol>
+<li><strong>コマンドライン（Windows / macOS / Linux）</strong></li>
+</ol>
+<p>   ```bash</p>
+<p>   python3 patch_e300_73.py E0129999.BIN</p>
+<p>   # 純正言語制限を維持する場合は --stock-langs を追加</p>
+<p>   ```</p>
+<p>生成された <code>E0129999.BIN</code> の確認用 SHA-256:</p>
+<ul>
+<li>9言語解放版（デフォルト）: <code>c0b9f38ca4f268bfb1bbb77ef910b5367572d4e6d30a819e3c39d07928004f3f</code></li>
+<li>純正言語版: <code>dcaa207953f5e41e0b92883758896230c55cc52e19cc6c93aefd30c958bfe2ea</code></li>
+</ul>
+<h3>ステップ 2: カメラへのファームウェア書き換え（初回のみ）</h3>
+<ol>
+<li>CF カードのルート直下に <code>DCOLYMP</code> フォルダを作成し、パッチ済み <code>E0129999.BIN</code> を配置します（<code>DCOLYMP/E0129999.BIN</code>）。</li>
+<li>CF カードを E-300 に挿入し、通常の E-300 ファームウェア更新手順で1回だけ書き換えます。</li>
+<li>更新完了の表示が出たらカメラの電源を切ります。</li>
+<li>書き換え終了後、CF カードから <strong><code>DCOLYMP</code> フォルダを削除</strong>してください。</li>
+</ol>
+<h3>ステップ 3: モジュールとレシピを CF カードへコピー</h3>
+<p>パッケージ内の以下のファイルおよびフォルダを、<strong>フォルダ構成を保ったまま CF カードのルート直下</strong>にコピーします。</p>
+<pre><code>CF カード ルート/
+├── E3MAIN.MOD
+├── E3BODY.MOD
+├── E3DV2.MOD
+└── DEVELOP/
+    ├── DVTRACE.MOD
+    ├── DVFONT.DAT
+    ├── DVTILES.DAT
+    ├── CATALOG.DAT
+    ├── CATINDEX.DAT
+    ├── DVICON.DAT
+    ├── QUEUEA.DAT
+    ├── QUEUEB.DAT
+    └── *.DVP  (57種類のレシピファイル)</code></pre>
+<blockquote><strong>アップデート時の注意</strong>: モジュールを更新する際、<code>E3BODY.MOD</code> と <code>DEVELOP/DVTRACE.MOD</code> はハッシュ値が連動しているため、必ず<strong>同一バージョンの2ファイルをセットで</strong>上書きしてください。</blockquote>
+<hr>
+<h2>4. 基本的な使い方</h2>
+<h3>4.1 撮影と自動キュー登録</h3>
+<ol>
+<li>カメラの記録画質を <strong>RAW</strong> または <strong>RAW+JPEG</strong>（<code>SQ</code> / <code>HQ</code> / <code>SHQ</code>）に設定します。</li>
+<li>通常どおり単写または連写で撮影します。</li>
+<li>撮影された <code>.ORF</code> ファイルは純正のまま保存され、<code>QUEUE OFF</code> 以外の設定では自動的に現像キューへ追加されます。</li>
+</ol>
+<h3>4.2 現像メニューを開く</h3>
+<ul>
+<li><strong>撮影待機状態</strong>で <strong>削除（ゴミ箱 / 🗑）ボタン</strong>を押すと、<strong>現像画面</strong>が開きます。</li>
+</ul>
+<p>  <em>（再生モード中は通常どおり画像削除ボタンとして動作します。）</em></p>
+<h4>画面例</h4>
+<div class="table-wrap"><table><thead><tr><th>1. キュー作成前（カラー: <code>GOLD 200</code>）</th><th>2. 現像中＋ロック（モノクロ: <code>ACROS</code>）</th><th>3. 現像完了（デジタル: <code>TEAL ORANGE</code>）</th></tr></thead><tbody>
+<tr><td><img class="lcd" src="data:image/png;base64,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" alt="キュー作成前"></td><td><img class="lcd" src="data:image/png;base64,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" alt="現像中"></td><td><img class="lcd" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAIAAAC6s0uzAAAMpElEQVR42u3dTXLTShSA0ayEMYtgiRmzEhaRXYkqBpQhSPTPva1W97l1BlQ9x3EcSZ+f3HLevn77AQAM9uYpAAABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAuDNslSPAACDAACDAAgwAAgwA88b1+P5/7+8fv90VYwEGQIAFGAAEGAAEWIAB2D2ur+F8VRtdAQYAAQYAARZgAARYgHMdL2MTBLB46iyWUdE9u5+RMRZgAAR47wB//vfZbUrup/b7zqbnRclxMtf/te0ZbrsfQIAFWIAFWIABAV4lwEfH9MRSgEt+uraXOOW/LwEGce3/cIyR0RVgARZgQIAF+L5T0DMEeIYTqtkB7nkBFPWiChBgARZgARZgQIB3CnDP8p+ok6ixISnJ3rNOQZ8t4+o/rQ2sEde7Yln7IRslM/S5FWABFmBAgDcN8MjT1G3Bbrs4JyrAbRcLRV2GVHsPTkGDAAuwAAuwAAMCLMDPDHDb/ZSfpK3Nf/+FWz2XIdW+TBFgWGnx1GyLpGYLqgALsAADAizAcYuMxl+GFPtiIirAs12GVHLSGxBgARZgARZgQIB3DXDGAbrtPsdEouexRQX4+pR4/59haLtPYHxQZ/twjJWCKsACLMAgwAIswPnpzTtpfO/PGxXgktPstQGujTEgwAIswAIswCDAArx6gPMW5kTdZ95HUWbnM3Y5WEk4r5dcRV18BfRE1yIpARZgARZgEGABvjvA899zVIDzXmRkP2/lH0hZ+7UCDAIswAIswAIMAizAe1+GBMBdi7AskhJgAARYgAEQYAEWYAAEWIABWCfAZp4XEwIMIMBGgAEQYAEGQIAFWIABKA3wly9faSDAAAiwAAMgwAIswAAIsAADIMACLMAAAizAAgyAAAuwAAMIMAIMgAALMAACjAADIMACDIAAC7AAAyDAAgyAAAuwAAMIsAALMAACLMACDCDAf/vYbAQYAAEWYAEGEGABFmAABFiAAbAIyyIsAQZAgAUYAAEWYAEGQIAFGAABFmABBhBgBBgAARZgAQYQYAQYgJEB9kEcAgyAAAswAAIswAIMgAALMAAWYVmEJcAACLAAAyDAAizAAAKMAAMgwP/y/v5R5fj+1kyAARBgARZgAAEWYAEGQIAFGICVAzzDB2IIMAACLMACDIAACzAAAizAAgyARVgCDIAAC7AAAwiwAAswAAIswAIMIMACLMAACLAA22oBBFiABRgAARZgAAR4HwIMgAALMAACLMACDIAACzAAAizAAgwgwAIswAAIsAALMIAAI8AAZAbY9I8AAyDAAgyAAAuwAAMgwAIMAAgwAAgwACDAACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAgwAAgwAAgwACAAAOAAAMAAgwAAgwACDAACPDajl/jecD2CQiwAxzYPkGA1z1AvD7ys5+i5KdziOQp22f5tnq8TOyRwf6CAAuwACPAAgy7BvionNh7K7lnASZ2T6ndJku2z6gtufbRCjAIsAAjwAIMqwc4Nm/zPzYBZrflWtkvTO0vCLAACzACLMCw7inoOXc2AWbnE+D37hf2FwRYgAUYARZg2C/AR/cIMKsuv7re2jPeTDlb/HX93QUYBFiAEWABBgGO2Nmyd1EBZqXFU9kLpno+yqPne4EAC7AAI8ACDDMFOOPyfwFGgMdv5xn31hZg2wMCLMACjAALMMwd4IyDyzwBHnmAQ4DXSG9taO1BCLAACzACLMAwd4D7T0NlHDjuupzJJshzM5mX3pIA24MQYAEWYARYgGHWAJekqy1vUVHMDvBdf2SCVaObsbXf+whjP/ASBFiABRgBFmCYaRFW7Gnn+U/9OWQwz5Kr7IuXZluYCQIswA4cCLAAw6wBBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAf6/wxhjjNl4BNgYY4wRYGOMMUaABdgYY4wRYGOMMUaABdgYY4wRYGOMMUaABdgYY4wRYGOMMUaABdgYY4xZOcBib4wxRoAF2BhjjNkpwJ//fXabkvup/b4z/7Jt+jvv2LVfFbXNZ297bY+8dr/ouWXso/IGnwALsAAbARZgATbrBjjjewmw2Wcnz9t6M1Id9ZPWHgFqA5n9eJ57tDECLMACbARYgI0A33cKeoYAz3CaSIAFOG9rvzfAbW8z9QSyLdU9b4cJsAALsAAbARZgATYCnH9CrG0RROzzUBJ1ATZRAW7bg54b4Oyfty3AbYuwbO0CLMACbARYgAXY7BrgqFvGLouIXb7RE2C7rgBHbe0zLMLqPwWdcdnS5/uvfZyxi7aMAAuwABsBFmABNgJ8R4Db7qftkomSYIuxAEdt7fcGY8yiqp77z1sUZgRYgAXYCLAAC7DZL8AZHykXexlS7KEzKsBGgK8PB1HbefbRoP+UePYp4tjnx9tJAizAAmwEWIAF2Owa4OydOeNgd9djs4saY4wAC7AAG2OMAD8zwNlRH/NVY35eATbGGAEWYAE2xhgBfk6A83Ke/Qj7P4oy9rHZ9I0xRoAFWICNMUaAnxDgvCdi/NM6MpkCbIwxAizAAmyMMQK81kdRGmOMMQIswMYYY4wAG2OMMQJsjDHGCLAAG2OMMQJsjDHGCLAAG2OMMQJsjDHGCDAAMJYAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAOfp/wDrOb8XAAiwAAMgwH+G8OzfPck8+6rr7wVPFLUlR/1JNUCABRgBFmAQ4NYAtx1iyu/H4YZVA1wbVAEGARZgEGAQ4DsCXDLXB46okMOcue3ZOwQYBFiAQYCBsQFuO11cu8CqLeew6vKr69vbF0CABRgEGAT4jtNo/QumopalwHMDHJtnQIAFGAQYBHjsKej+hSQCzHpLsQQYBFiAQYCBJwS45PKJ2hNuAoyTz9kBth+BAAswAizAIMCth4/+P8xQu4DL4YP1Atx/iV3/IkdAgAUYARZgEOCaAEed7Oo/oQ3PSm/bmzJtC7vsOyDAAowACzAI8KzLSSzIYs8FWW1vu/joVhBgAQYBBgGeYzlJxh9Wc0BhpQzHZtLeAQIswCDAIMAAgAADgAADAAIMAAIMAAgwAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIsKcAAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAEGAAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYABBgABBgABBgAEGAAEGAAQIABQIABgHkDfPwaTzoACDAACPC/bt8zfsE8Xe1WPWYvKL9ne+UMR1H/myTAAgwCbK8UYHICfG8y7eSsfcAt2cJrb5+9l32+pT105PGt7aWSZ1uABRgEGAEW4PzTF/1fa9NBgNsCnH1Yl14BRoBBgAVYgB1FV1+ElX3a2ebCnofdkgBnZ69nQaXfaf+LMC+SBFiAQYDtrQLMEy5Dmud0Nzx3Oy8/BT1DgC3CEmAEGARYgAVYgFdfhDXmMiQbCgIswPu8AVF+tOz5mBRvFgiwAIMAI8ACPPbwIcBwfYiMvX3UITv28dDzm7rrclAEGARYgAVYgAVYgAFAgAFg/QCfnXQ6C6dFWAAIsAADwNMCfL3gQoABQIAB4PkB7rlYIu8SCwAQYAEGgCf/MQYAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgABBgAEGAAEGAAQYAAQYABAgAFAgAEAAQYAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAQABBgABBgAB9hQAgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAB7FgBAgAFAgAEAAQYAAQYABBgABBgAuPQTjHhB21NQ9UQAAAAASUVORK5CYII=" alt="現像完了"></td></tr>
+<tr><td>撮影前にカテゴリ・プリセット・粒状を選びます。</td><td>処理中ファイル名、進捗バー、進捗枚数(<code>2/4</code>)、右下の <code>LOCK</code> を表示します。</td><td><code>完了</code> と経過時間(<code>00:18</code>)、合計処理枚数(<code>4/4</code>)が残ります。</td></tr>
+</tbody></table></div>
+<h3>4.3 メニュー操作</h3>
+<ul>
+<li><strong>上 / 下キー</strong>: 項目行の移動</li>
+</ul>
+<ol>
+<li><strong>グループ</strong>: プリセットカテゴリ選択（<code>STOCK</code> および各種フィルム／ルックグループ）</li>
+<li><strong>プリセット</strong>: レシピ選択（特殊モード: <code>ORIGINAL</code>、<code>QUEUE OFF</code>）</li>
+<li><strong>グレイン</strong>: フィルムグレイン強度選択</li>
+<li><strong><code>LOCK</code>（右下の南京錠アイコン）</strong>: キュー待機中または現像中に表示</li>
+</ol>
+<ul>
+<li><strong>左 / 右キー</strong>: 選択中の項目を変更</li>
+<li><strong>OK ボタン</strong>: 選択の確定 / 現像の開始 / <code>LOCK</code> のオン・オフ切り替え</li>
+<li><strong>MENU ボタン</strong>: 現像画面を閉じる（ロック解除時）</li>
+<li><strong>DEL ボタン</strong>: 元 <code>.ORF</code> が削除されたキュー項目の除去（<code>DEL: REMOVE</code>）、または待機時の終了</li>
+</ul>
+<h3>4.4 進捗と合計処理枚数の表示</h3>
+<ul>
+<li><strong>現像中</strong>: ステータス行に処理中のファイル名、プログレスバー、右側に進捗枚数（例: <code>1/4</code> → <code>4/4</code>）を表示します。</li>
+<li><strong>現像完了後</strong>: <code>完了</code> と経過時間の横に<strong>最終処理枚数（例: <code>4/4</code>）</strong>が残るため、何枚現像されたかを後から確認できます。</li>
+</ul>
+<h3>4.5 ロックモード (<code>LOCK</code>) ＆ 完了後自動電源OFF (<code>LOCK&gt;OFF</code>)</h3>
+<p>現像中にカメラを置いたり持ち運んだりする際の誤操作を防ぎます。</p>
+<ol>
+<li>現像画面で <strong>下キー</strong> を押して右下の <strong><code>LOCK</code></strong> を選び、<strong>OK</strong> を押します。</li>
+<li>ロック中は:</li>
+</ol>
+<ul>
+<li>シャッター、MENU、DEL、十字キーなどのボタン操作はすべて無視され、現像がキャンセルされません。</li>
+<li><strong>OK ボタンをもう一度押す</strong>と手動でロックを解除できます。</li>
+<li>キューが <code>0</code> 枚になり現像が完了すると、<strong>自動でロック解除</strong>されます。</li>
+</ul>
+<ol>
+<li><strong>現像完了後の自動電源 OFF (<code>LOCK&gt;OFF</code>)</strong>:</li>
+</ol>
+<ul>
+<li><strong><code>LOCK</code></strong> 有効中にカメラの<strong>電源スイッチを OFF</strong> にします。</li>
+<li>表示が <strong><code>LOCK&gt;OFF</code></strong> に切り替わり、残りのキューをすべて現像し終えた直後に<strong>自動で電源が切れます</strong>。</li>
+<li><em>（強制的にすぐ電源を切りたい場合は、電源スイッチを再度 ON→OFF するか、OK でロックを解除してください。）</em></li>
+</ul>
+<hr>
+<h2>5. セーフブートと純正への戻し方</h2>
+<ul>
+<li><strong>一時的な純正起動（セーフブート）</strong>: <strong>MENU ボタンを押しながら</strong>電源を入れると、CF カードのモジュールを読み込まずに純正 E-300 v1.5 として起動します。</li>
+<li><strong>再フラッシュなしでの一時無効化</strong>: CF カード直下の <code>E3MAIN.MOD</code> を削除またはリネームすれば純正状態で動作します。</li>
+<li><strong>完全に純正へ戻す</strong>: 無改変の公式 E-300 v1.5 <code>E0129999.BIN</code> を <code>DCOLYMP/E0129999.BIN</code> に配置してフラッシュしてください。</li>
+</ul>
+<hr>
+<h2>6. トラブルシューティング</h2>
+<ul>
+<li><strong>削除（🗑）ボタンを押しても現像画面が開かない</strong></li>
+<li>再生モードではなく<strong>撮影待機画面</strong>で押しているか確認してください。</li>
+<li><code>E3MAIN.MOD</code>、<code>E3BODY.MOD</code>、<code>E3DV2.MOD</code>、<code>DEVELOP/DVTRACE.MOD</code> がすべて<strong>同じリリース版</strong>で正しいパスに配置されているか確認してください。</li>
+<li>電源投入時に <code>MENU</code> ボタンを押し続けていなかったか確認してください。</li>
+<li><strong>モジュール更新後にカスタム機能が起動しない</strong></li>
+<li><code>E3BODY.MOD</code> と <code>DEVELOP/DVTRACE.MOD</code> は必ずセットで更新してください。</li>
+<li><strong>画面に <code>DEL: REMOVE</code> と表示される</strong></li>
+<li>キューに入っていた元 <code>.ORF</code> ファイルが先に削除された状態です。<strong>DEL</strong> ボタンを押してキューから除外してください。</li>
+</ul></article>
+</main>
+<script>
+function setLang(l) {
+  for (const k of ['ko', 'en', 'ja']) {
+    document.getElementById('doc-' + k).classList.toggle('active', k === l);
+    document.getElementById('btn-' + k).classList.toggle('active', k === l);
+  }
+  document.documentElement.lang = l;
+}
+const nav = (navigator.language || 'en').toLowerCase();
+setLang(nav.startsWith('ko') ? 'ko' : nav.startsWith('ja') ? 'ja' : 'en');
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olympus E-300 v1.5 Patcher — DV2D73-A</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --border:#2a2f3a; --fg:#e8ecf1; --muted:#9aa3b2; --acc:#4f8cff; --ok:#2ecc71; --err:#ff5c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+  .wrap { max-width:680px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; }
+  h1 { margin:0 0 6px; font-size:20px; }
+  .sub { margin:0 0 18px; color:var(--muted); font-size:13px; }
+  .drop { border:2px dashed var(--border); border-radius:12px; padding:28px 18px; text-align:center; cursor:pointer; transition:.15s; background:#12151b; }
+  .drop.drag, .drop:hover { border-color:var(--acc); background:#141a26; }
+  .drop strong { display:block; font-size:15px; margin-bottom:6px; }
+  .drop span { color:var(--muted); font-size:12.5px; }
+  .opt { margin:16px 0; padding:12px 14px; background:#12151b; border:1px solid var(--border); border-radius:10px; font-size:13.5px; display:flex; align-items:center; gap:10px; }
+  .opt input { width:16px; height:16px; accent-color:var(--acc); }
+  .log { margin-top:16px; padding:14px; border-radius:10px; background:#0c0e13; border:1px solid var(--border); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; white-space:pre-wrap; word-break:break-all; min-height:76px; color:var(--muted); }
+  .log.ok { border-color:var(--ok); color:#d8fbe6; }
+  .log.err { border-color:var(--err); color:#ffd4d4; }
+  .btn { margin-top:14px; width:100%; padding:12px; border:0; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; background:var(--acc); color:#fff; display:none; }
+  .btn:hover { filter:brightness(1.08); }
+  .note { margin-top:18px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:14px; }
+  code { background:#222733; padding:1px 5px; border-radius:4px; color:#d8e3f8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Olympus E-300 v1.5 Firmware Patcher (DV2D73-A)</h1>
+  <p class="sub">100% 오프라인 로컬 패처 · Windows / macOS / Linux 공용 · OEM 펌웨어 미포함 (파일은 외부로 전송되지 않습니다)</p>
+
+  <label class="drop" id="drop">
+    <strong>순정 E-300 v1.5 <code>E0129999.BIN</code> 파일을 여기에 끌어다 놓거나 클릭하세요</strong>
+    <span>Drop or select stock E-300 v1.5 E0129999.BIN (3,670,016 bytes)</span>
+    <input type="file" id="file" accept=".bin,.BIN" hidden>
+  </label>
+
+  <label class="opt">
+    <input type="checkbox" id="unlockLangs" checked>
+    <span><b>9개 언어 전체 해금 (한국어 포함)</b> — Unlock all 9 built-in languages (incl. Korean)</span>
+  </label>
+
+  <div class="log" id="log">대기 중... 순정 E-300 v1.5 E0129999.BIN을 선택하면 즉시 SHA-256을 검증하고 패치합니다.</div>
+  <button class="btn" id="dlBtn">패치된 E0129999.BIN 다운로드</button>
+
+  <div class="note">
+    <b>적용 방법 (최초 1회 플래싱)</b><br>
+    1. 다운로드한 <code>E0129999.BIN</code>을 CF 카드의 <code>DCOLYMP/E0129999.BIN</code> 위치에 넣고 1회 펌웨어 업데이트를 진행합니다.<br>
+    2. 플래싱 완료 후 <code>DCOLYMP/</code> 폴더를 삭제하고, 배포 패키지의 <code>E3MAIN.MOD</code>, <code>E3BODY.MOD</code>, <code>E3DV2.MOD</code>, <code>DEVELOP/</code>를 CF 루트에 복사합니다.<br>
+    3. 이후 모듈 업데이트는 재플래싱 없이 CF 파일 교체만으로 가능합니다.
+  </div>
+</div>
+
+<script>
+const STOCK_SHA = "4ec107f7cc9bbeb04cb378e879627eb65efd7aadb3e0bb38d3d564ae6333dde4";
+const EXPECT_ALL_SHA = "c0b9f38ca4f268bfb1bbb77ef910b5367572d4e6d30a819e3c39d07928004f3f";
+const EXPECT_STK_SHA = "dcaa207953f5e41e0b92883758896230c55cc52e19cc6c93aefd30c958bfe2ea";
+const PATCH_DATA = {"core":[[83171,"fQ=="],[83191,"pX4="],[83359,"Pw=="],[210046,"3JnHNA=="],[210051,"y8s="],[402310,"3FrKMQDLy8vL"],[536337,"3NfNLwDcacovAMvL"],[567990,"3MZRLw=="],[567995,"y8s="],[607770,"3KG2LgDLyw=="],[607788,"3BG2LgDLyw=="],[616351,"IpIuAA=="],[620270,"04IuAA=="],[627246,"3PJqLgDLy8s="],[659724,"3frjLQAgCA=="],[680448,"3PyLLQ=="],[725876,"TeYsAA=="],[725963,"9uUsAA=="],[757518,"s2osAA=="],[757599,"YmosAA=="],[757860,"XWksAA=="],[848776,"3IEGKwA="],[848864,"3HAGKwA="],[851175,"3NgAKwA="],[851206,"3H7+KgA="],[851221,"3KP+KgA="],[851555,"3On8KgDLyw=="],[855959,"3EjqKgA="],[856412,"3DvpKgA="],[956321,"3CJjKQDL"],[959943,"3K9XKQDLyw=="],[960053,"3GVXKQDLyw=="],[972454,"3GskKQDLyw=="],[3665376,"3f5Nzg=="],[3665381,"wAz4/vhOBPzdBvM5QPDxWAT4/gjf8BiS+AYIpVfJKvgCDPzIVVRCM8kfcqAAyRr4AgSgAMkT+P78/N1G9DlA8PH4/gTfIAgA3Nhz0g=="],[3665458,"+P74QgTdF6jZ"],[3665468,"AATx0N8ACPj+/ADdvxPS"],[3665484,"gAiwAMgI+AAY3wAEgA=="],[3665498,"3wAE+P788eDd7TbS"],[3665511,"sBDfAAT4/vzx5N0gptk="],[3665526,"gAjfAARw8dXcPQUAAPj+/PHg+CQI8PHfAATx4Pj+/N3Ip9k="],[3665562,"gAjfAAQAC/g5QFn4OUD0+DlAz4CBAC4gQMvL8kLx6PzOAGAIcPFSqcgR/NAAYAiw8ZHIB0CgEsnf34AE8eHwQfhFAfjBCPIU+EUC+MEQ8hH4QQP4wBjyFPD8zxD6/mw="],[3665658,"Qpzx5zyAMPFQ3egIAAAAAE8MWZw9gDDxVN0mCQAAAADx46AAyAUAyi48hRDxUYAw8VDdqAkAAAAA8dw8IBDxYF2k8WHwRPHk8EXxpMnaQKAgyeqAAd8QmM/w+P7w8eOH3en+"],[3665759,"AACg"],[3665763,"yQYAzP4A/KVcbQ+wpQLI9PylOG0PsPrJhQDI6AT8hSxtD7D8oihtD7Dx5YZWmPFo8BREpSXJ9vylKG0PsGaFAfgWBPgSCPg+EPzMm+45QPgSKPHY3ab+"],[3665852,"AACBoADJpPykLG0PsKAByAaEzJYA/KQwbQ+w+sgAQMXy/KQwbQ+woADIf/ykNG0PsKAAyHX8pjBtD7D6wg=="],[3665914,"AfjGCaogyQSKH4AD+BJI/KQ0bQ+w+BJM+BpU+B5YgAH8gVxtD7D8jWBtD7CI+MAJ/IFkbQ+wgETxWEYM3cEEAAAAAPygXG0PsFkMsALIhpAA/IBcbQ+w8ZDIBcx4"],[3666008,"+AZkqckI/KQwbQ+w3/Agz/D4/rQscDPdw/0="],[3666036,"AACCzTX+AACDoBLJBcxSAvyJaG0PsFZW+MYE/OYAAACw/IkobQ+wLHAz3ZT9"],[3666083,"AACCzQb+AACgEsgFo8kHmgXMLQL8iWxtD7D8oChtD7BDIJP60wAC8d38zBf+OUDNgP4AAEIcKMj6yMgfxwXM9gHx3M3w/QAA/MhFM00yyROABPFczd/9AAD8yAMAOADIB5oIzNsBgAjxXM3J/QAA/MgDAAEAyeyADPFczbj9AACgAcXfgBjxXM2r/QAAg4Ag8VzNof0AAEIoo8fHgCTxXM2T/QAAQhiANPFczYj9AABZGPId+OED8hHx5smm+ssAIMWgWRjxmciagCzxXM1m/QAAoEjFjYAw8VzNWf0AAKBHx4CAKPFczUz9AACN+MUCRiShxgXMbA=="],[3666331,"VJA48WzxYFkc8aTIBcxc"],[3666347,"Vlb4xgT85gAAALAt"],[3666360,"Aen84QD+"],[3666368,"RhCZXCDxdPpIOAJcEPF08FiURfGXye5aEPzqAAAAwEocWRjxBkosWiDuSgziSiCbIP1DMFoc8QlGNF0MWSDxpchaWAz6wDgCzc78AACCg+/4xwHxr8cFzO3+XDDxrMYFzOT+WBDszbD8AACqAMIGXDTKBFws8WDx2F8Q8W+d8WGBVeXx0vKm8FlAoATJ8fHj8W9cDPFgQwzKovHYglZcHPFo8ABdEPFp8AW0yXBAWiSiyev8zHLvOUBCOPzMUu45QEI8/Myw7jlAQkD8zBTvOUBCRPzMF/U5QEJIXChZHPFkPSE48dTw8KAAyDXx2pUA/KAobQ+wi1fxbPAUSPrKAAjJ75AB/IA8bQ+w/IFwbQ+wyhCaA8oMmgTKCJoJygSaCvHY3/Bcz4D4/vT8pDhtD7D6yIUAyQXMwQD8pCBtD7CgAMg3/KQgbQ+w/MhVVEIzyQz8pCRtD7CgBMgf/KQkbQ+woAXIBcySAPykPG0PsED8gTxtD7DMggD8zVVUQjP8hSBtD7CKAfyJJG0PsAD8gThtD7D8gTRtD7D8gTBtD7D8gSxtD7D83EBtD7Bg/IFEbQ+wlVf8hEhtD7D8hUxtD7D8zVBtD7Dx5fARkBD8gFRtD7D8gVhtD7D8zKUOZiLdzfo="],[3666852,"AACgEMgQ/Ik4bQ+wgAT8gSRtD7DfgBDP4Pj+9PHhhPHm8AL4RAv47d7JVfglEPjh3pLxZvBOlvFm8EqryUJEpQvJ8PylLG0PsET8hSxtD7D4SBz4RB34wQjyGfhIHvjCEPIW+EQf+MEY8hn8hTBtD7Ddbvo="],[3666970,"AAD8gTRtD7AA3+AYz4D4/vT8pCBtD7D8yFVUQjPIBcy7APykJG0PsKAByAXMrgD8pDhtD7D6yIUAyQXMnwCAAvyBJG0PsM0H/AAAgvykXG0PsKACyQaABspfqgDIQ/ykbG0PsKAAyA/8pGxtD7DdCPo="],[3667085,"AAD8pGhtD7CgAMgP/KRobQ+w3fH5"],[3667108,"AAAA/IFsbQ+w/IFobQ+w/IEobQ+w/KQ4bQ+w+siFAMgx/Ik4bQ+wqgDIDIAE/IEkbQ+wyh2ABfyBJG0PsPygcG0PsPyhcG0PsPgBLPFg8PDfgBD4/vzx4N1sDNI="],[3667201,"sBDfAASS/KRwbQ+woADIQ/ygKG0PsPoA8B+gAcgXoADIMYH4Igj4AAzxBPrIAAjERsog8dH6wQ=="],[3667257,"IfzhAP4="],[3667264,"+sEADPgiCPgADPEE+sgABMQm/KRcbQ+woAHJXvgiCPgADPylYG0PsKTET/EE/KVkbQ+wpMZE+GIOoAHINvykcG0PsKAAySL8pCxtD7AoAfyBLG0PsKBCxBCAAvyBXG0PsIA="],[3667363,"mN8gCJjd6pTS"],[3667373,"IAjKx/hiDJjfIAiY3dmU0g=="],[3667390,"IAiY3yAIz4CC8qbyMUTylPIY3oAE8eDwRPjBGPhAAfjAEPIR+EAD8hH4QAL4wAjyFPD8kAQg"],[3667445,"kfFh8FX4xQiwAMn08PzP8Pr+YA=="],[3667465,"8eJGuHpKNPgOBE44+CIIQzz4JgxHQPgKEEpE+A4UTkj4IhhDTPgmHEdQR1xDLE4oShRaQEpYWzxOJFw4QyBdNEcYCEocWhz44g9KVF8c8d9MThy/D8UT8dxUXLjxUM1s"],[3667562,"AADx4cyEAFgc+OAPVD360aAA8WH4DcCADvFc+OAPVD360aAA8WH4CcCFB4zNLg=="],[3667609,"AABCMIUSjM0k"],[3667619,"AAD4xwNZMPIk8iOACfFc+OAPVD360aAA8WH4JcBHDIURiM0="],[3667655,"/gAAQjCFE4jN9f4AAPjGClkw8iTyIlhUVDz60KAA8WD4AMBdDPFh8W3xaVhUVDz60KAA8WD4NMCFBlgURxDNv/4AAIOFC1gUzbX+AADyI04whRlYFM2o/gAAWRTyMVos8glaFFso8g7yKfHeVvHo/Agk/jlA5l0Q8VZbMPIj7l1c8VZfWPFrhQJYGM1y/gAAg4UNWBjNaP4AAPIjTjCFFlgYzVv+AABZIFsk8i1bGPIH8exbIFkk8gfx0fItWzDyLOTiXCRDWF0sR1xbHK9AyBlbKE4sWxROKE8UWyBOJFsYTiBKGMyi/lg06GJYOFoY6PgSBFg8WyDs+BIIWEDxUPgSDFhE8Vz4EhBYSFsU7PgSFFhMWijo+BIYWFDxVPgSHN/wsPHg/Mxn5glqYPzMha5nu/gQBPzMcvNuPPgQCPzMOvVPpfgQDPzMf1IOUfgQEPzMjGgFm/gQFPzMq9mDH/gQGPzMGc3gW/gQHAD4ECDw/M/w+P7w8eKHWiylAMkFzIgAqgDJBcyBAPgGIITyMKjEd4T44D/p+BYgoADILpAB8WxAKg=="],[3668077,"8dP4RA=="],[3668082,"mfFh+FUjoEDIDUFAKg=="],[3668096,"qg=="],[3668098,"yesAykyFJPFZ8djNdv0AAPHr8ezxaL8/xxXx0fEd8dhDDM1f/QAAI8BcDMrriPjEBoXAy8vyROLxAwCoyMbx7PFg8ESY8WD4VCRAyvCAAd/wIM/g+P708eKG+A4gjfjhP4AB5JjxZIWA+FQkoDjHHASgQMgLQJjxYPhUI8r1hSTxWfHYzf38AAAAmfFhhTnxWQBF8aXIB/hRI8r4jfjFHYBc8VjNy/wAAPgGIFXlgGDxWM29/AAAhSTxWfHYzcT8AAAMmPFsdIjszab8AAArBK8gyfHf4Bj8oXBtD7C1AMgI8xXxZbUA8PxCDEYQQxRHGPD8WAxZEFwUXRjw/N3uK8s="],[3668356,"8FT4/uD6"],[3668363,"4g=="],[3668365,"/MiFAAACyRX8pXBtD7ClAMkLLYUA/IU4bQ+whRD6"],[3668396,"rw=="],[3668398,"yAbw8UIM+g=="],[3668406,"wQ=="],[3668408,"+P4g3GI10A=="],[3668416,"+P7g+g=="],[3668421,"qA=="],[3668423,"hRT6"],[3668427,"kA=="],[3668429,"yAZYEPDx+g=="],[3668437,"og=="],[3668439,"+P4g3KJuyw=="],[3668447,"3XcI1Q=="],[3668452,"MCigAMkc+P7g+g=="],[3668463,"fg=="],[3668465,"hRj6"],[3668469,"Zg=="],[3668471,"yAaIjfDx+g=="],[3668479,"eA=="],[3668481,"+P4g3JgV1Q=="],[3668489,"+P7g+g=="],[3668494,"Xw=="],[3668496,"hUT6"],[3668500,"Rw=="],[3668502,"yApYFPHZKfTw8fo="],[3668514,"VQ=="],[3668516,"+P4g3T4R1Q=="],[3668524,"MBz4/uD6"],[3668531,"Og=="],[3668533,"hTD6"],[3668537,"Ig=="],[3668539,"yAmB8dgo9PDx+g=="],[3668550,"MQ=="],[3668552,"+P4g3EL51A=="],[3668560,"+P7g+g=="],[3668565,"GA=="],[3668567,"hUT6"],[3668571,"AA=="],[3668573,"yApYFPHZKfTw8fo="],[3668585,"Dg=="],[3668587,"+P4g3TwV1Q=="],[3668595,"8BD4/uD6"],[3668602,"8/6FMPo="],[3668608,"2/7ICYHx2Cj08PH6"],[3668621,"6v74/iDcU/nU"],[3668631,"3eEG1Q=="],[3668636,"8CigAMke+P7g+g=="],[3668647,"xv6FYPo="],[3668653,"rv7ICFgk8d3w8fo="],[3668665,"vv74/iDcoxbV"],[3668675,"oBDJPFgs+sjSAMk0WCj8yERWMgDJKlgw/KUobQ+wpMkf+P7g+g=="],[3668713,"hP6FHPo="],[3668719,"bP7IBPDx+g=="],[3668727,"gP74/iDci5zW"],[3668737,"WCygAMkH3LKc1g=="],[3668748,"3Juc1g=="],[3668753,"+P7g+g=="],[3668758,"V/6FJPo="],[3668764,"P/7IDPHYWSjw8aAAyRX6"],[3668780,"S/74/iDdkLrJ"],[3668790,"4ETcddvW"],[3668797,"+g=="],[3668799,"OP74/iAsgC3cZtvW"],[3668812,"+P7g+g=="],[3668817,"HP6FKPo="],[3668823,"BP7IGFkU8PGg"],[3668833,"yBBCDPo="],[3668839,"EP74/iDc/gLV"],[3668849,"+g=="],[3668851,"BP74/iDdXN/J"],[3668861,"oAzc6wLV"],[3668868,"+P7g+g=="],[3668873,"5P2FPPo="],[3668879,"zP3IFFgU8PFCDPo="],[3668891,"3P34/iDcawHV"],[3668901,"+g=="],[3668903,"0P34/iDdzAXV"],[3668913,"8CjcWAHV"],[3668920,"+P7g+g=="],[3668925,"sP2FNPo="],[3668931,"mP3IGVgUBPDxoADIEEIM+g=="],[3668948,"o/34/iDcQQHV"],[3668958,"+g=="],[3668960,"l/34/iD4/uD6"],[3668970,"g/1cFN1oBtU="],[3668979,"MChCDKAAyRKFNPo="],[3668991,"XP3IClgUhQHw8UIM+g=="],[3669005,"av34/iDcCAHV"],[3669015,"+P7g+g=="],[3669020,"Uf2FQPo="],[3669026,"Of3IBlkU8PH6"],[3669036,"S/34/iDdYJjZ"],[3669046,"gAjcTTjL"],[3669053,"/KFwbQ+wtQDIHvgFSPFl+P708dzw8fj+DKA="],[3669080,"yBeg/sga3NVJ0Q=="],[3669091,"3Qopyw=="],[3669096,"8FTcyUnR"],[3669103,"igLcmEvR"],[3669110,"CNyxSdE="],[3669116,"+P7g+g=="],[3669121,"7PyFUPo="],[3669127,"1PzIC1gYPPHRKQjw8fo="],[3669142,"4fz4/iDdzkjR"],[3669152,"8Bj4/vBCDIVM+g=="],[3669163,"sPzIBPDxWAz4/hDcB67Q"],[3669179,"+P7g+g=="],[3669184,"rfyFVPo="],[3669190,"lfzIC4g88dEpIPDxgvo="],[3669205,"ovz4/iCqAcgH3ENJ0Q=="],[3669219,"3CZL0Q=="],[3669224,"+P7g+g=="],[3669229,"gPyFWPo="],[3669235,"aPzIGPHY8PGg"],[3669245,"yBBCDPo="],[3669251,"dPz4/iDcSTLQ"],[3669261,"+g=="],[3669263,"aPz4/iDdhoPQ"],[3669273,"gBDc+zHQ"],[3669280,"+P7g+g=="],[3669285,"SPz6yIkDxCr6yI4DxiT6yIsDyB6FXPo="],[3669309,"HvzIFlgM8PGgAMgOQhT6"],[3669325,"Kvz4/iDf4BD6"],[3669335,"IPz4/iCHgpoA+so3BNzSlNE="],[3669353,"/KEobQ+w+tGQH7nw/Po="],[3669368,"8w=="],[3669370,"yQuFAfhWVKAAyBLdoLrK"],[3669386,"gAj6"],[3669390,"3Q=="],[3669392,"yQX4ElDcOajW"],[3669402,"+g=="],[3669404,"zw=="],[3669406,"yRWFAvhWVPhmCKUAyBD4BlClAMkJ3Y+0yg=="],[3669432,"IAjcgqjW"],[3669439,"+P7g+g=="],[3669444,"qfuFZPo="],[3669450,"kfvIGFgU8PGgAMgQQgz6"],[3669466,"nfv4/iDcDQ=="],[3669474,"1A=="],[3669476,"+g=="],[3669478,"kfv4/iDdSwLV"],[3669488,"MAzc+v7U"],[3669495,"RTNNQUlOICBNT0QAAJgvikKRRDdxz/vAtaXbtelbwlY58RHxWaSCP5LVXhyrmKoH2AFbgxK+hTEkw30MVXRdvnL+sd6Apwbcm3Txm8HBaZvkhke+78adwQ/MoQwkbyzpLaqEdErcqbBc2oj5dlJRPphtxjGoyCcDsMd/Wb/zC+DGR5Gn1VFjygZnKSkUhQq3JzghGy78bSxNEw04U1RzCmW7Cmp2LsnCgYUscpKh6L+iS2YaqHCLS8KjUWzHGeiS0SQGmdaFNQ70cKBqEBbBpBkIbDceTHdIJ7W8sDSzDBw5SqrYTk/KnFvzby5o7oKPdG9jpXgUeMiECALHjPo="],[3669750,"vpDrbFCk96P5vvJ4ccY="]],"lang":[[1853392,"AA=="],[1853397,"Rw=="]]};
+const DECODE_ORDER = [1,3,0,2,6,4,7,5,11,10,9,8,13,14,12,15];
+
+/* Pure-JS SHA-256 (works offline on file:// without crypto.subtle) */
+function sha256Hex(bytes) {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const len = bytes.length;
+  const total = ((len + 9 + 63) & ~63);
+  const buf = new Uint8Array(total);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(len / 0x20000000), false);
+  dv.setUint32(total - 4, (len << 3) >>> 0, false);
+  const W = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((W[i-15]>>>7)|(W[i-15]<<25)) ^ ((W[i-15]>>>18)|(W[i-15]<<14)) ^ (W[i-15]>>>3);
+      const s1 = ((W[i-2]>>>17)|(W[i-2]<<15)) ^ ((W[i-2]>>>19)|(W[i-2]<<13)) ^ (W[i-2]>>>10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+  }
+  return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function checksum32(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let sum = 0;
+  for (let i = 0; i < u8.length; i += 4) sum = (sum + dv.getUint32(i, true)) >>> 0;
+  return sum >>> 0;
+}
+
+function patchFirmware(rawBytes, unlockAllLangs) {
+  const inSha = sha256Hex(rawBytes);
+  if (inSha !== STOCK_SHA) {
+    throw new Error("순정 Olympus E-300 v1.5 E0129999.BIN이 아닙니다.\nExpected: " + STOCK_SHA + "\nActual  : " + inSha);
+  }
+  const dv = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+  if (rawBytes[0] !== 0x4f || rawBytes[1] !== 0x45) throw new Error("Invalid OE signature");
+  const payloadSize = dv.getUint32(12, true);
+  if (32 + payloadSize + 32 !== rawBytes.length) throw new Error("Unexpected OE size");
+
+  const header = rawBytes.slice(0, 32);
+  const encoded = rawBytes.subarray(32, 32 + payloadSize);
+  const trailer = rawBytes.slice(32 + payloadSize, 32 + payloadSize + 32);
+
+  /* Decode scrambled payload */
+  const decoded = new Uint8Array(payloadSize);
+  for (let b = 0; b < payloadSize; b += 16) {
+    for (let oi = 0; oi < 16; oi++) decoded[b + oi] = encoded[b + DECODE_ORDER[oi]] ^ 0xff;
+  }
+  if (((checksum32(header) + checksum32(decoded) + checksum32(trailer)) >>> 0) !== 0) {
+    throw new Error("Input container checksum mismatch");
+  }
+
+  /* Apply DV2D73-A core + optional 9-language unlock patches */
+  for (const [off, b64] of PATCH_DATA.core) decoded.set(b64ToBytes(b64), off);
+  if (unlockAllLangs) {
+    for (const [off, b64] of PATCH_DATA.lang) decoded.set(b64ToBytes(b64), off);
+  }
+
+  /* Recompute trailer additive checksum */
+  trailer[28] = trailer[29] = trailer[30] = trailer[31] = 0;
+  const csum = (-(checksum32(header) + checksum32(decoded) + checksum32(trailer))) >>> 0;
+  new DataView(trailer.buffer).setUint32(28, csum, true);
+
+  /* Re-encode scrambled payload */
+  const out = new Uint8Array(rawBytes.length);
+  out.set(header, 0);
+  for (let b = 0; b < payloadSize; b += 16) {
+    for (let ii = 0; ii < 16; ii++) out[32 + b + DECODE_ORDER[ii]] = decoded[b + ii] ^ 0xff;
+  }
+  out.set(trailer, 32 + payloadSize);
+
+  const outSha = sha256Hex(out);
+  const expect = unlockAllLangs ? EXPECT_ALL_SHA : EXPECT_STK_SHA;
+  if (outSha !== expect) throw new Error("Output SHA-256 mismatch: " + outSha + " != " + expect);
+  return { bytes: out, outSha };
+}
+
+/* UI Wiring (skipped when loaded in Node.js for automated testing) */
+if (typeof document !== "undefined") {
+  const drop = document.getElementById("drop");
+  const fileIn = document.getElementById("file");
+  const chk = document.getElementById("unlockLangs");
+  const log = document.getElementById("log");
+  const dlBtn = document.getElementById("dlBtn");
+  let lastRaw = null, lastOut = null;
+
+  function run() {
+    if (!lastRaw) return;
+    dlBtn.style.display = "none";
+    log.className = "log";
+    log.textContent = "SHA-256 검증 및 패치 중...";
+    setTimeout(() => {
+      try {
+        const res = patchFirmware(lastRaw, chk.checked);
+        lastOut = res.bytes;
+        const mode = chk.checked ? "9개 언어 해금 (한국어 포함)" : "순정 지역 언어 유지";
+        log.className = "log ok";
+        log.textContent = "[OK] 패치 및 SHA-256 검증 완료 (" + mode + ")\n"
+          + "크기   : " + res.bytes.length.toLocaleString() + " bytes\n"
+          + "SHA-256: " + res.outSha;
+        dlBtn.style.display = "block";
+      } catch (e) {
+        lastOut = null;
+        log.className = "log err";
+        log.textContent = "[ERROR] " + e.message;
+      }
+    }, 20);
+  }
+
+  function handleFile(f) {
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => { lastRaw = new Uint8Array(reader.result); run(); };
+    reader.readAsArrayBuffer(f);
+  }
+
+  fileIn.addEventListener("change", () => handleFile(fileIn.files[0]));
+  chk.addEventListener("change", run);
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("drag"); handleFile(e.dataTransfer.files[0]); });
+  dlBtn.addEventListener("click", () => {
+    if (!lastOut) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lastOut], { type: "application/octet-stream" }));
+    a.download = "E0129999.BIN";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+}
+</script>
+</body>
+</html>

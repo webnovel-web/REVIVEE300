@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+out_*/
+DCOLYMP/
+*.BIN
+*.bin
+*.elf
+*.o
